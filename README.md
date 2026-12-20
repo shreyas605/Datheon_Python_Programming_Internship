@@ -38,4 +38,4 @@ python chatbot/chatbot.py
 
 ## Author
 
-Shreyas
+Shreyas Gowda VL
