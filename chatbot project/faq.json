@@ -1,0 +1,19 @@
+{
+  "intents": [
+    {
+      "name": "warranty",
+      "keywords": ["warranty", "guarantee", "defect", "broken"],
+      "response": "All products include a 1-year limited warranty covering manufacturing defects."
+    },
+    {
+      "name": "payment",
+      "keywords": ["payment", "pay", "credit card", "paypal", "invoice"],
+      "response": "We accept Visa, Mastercard, PayPal and bank transfer. Invoices are available for Enterprise plans."
+    },
+    {
+      "name": "account",
+      "keywords": ["password", "login", "account", "sign up", "register"],
+      "response": "Use 'Forgot password' on the login page to reset it. New accounts can be created at example.com/signup."
+    }
+  ]
+}

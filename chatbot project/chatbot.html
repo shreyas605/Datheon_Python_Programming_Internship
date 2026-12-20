@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Support Assistant</title>
+<meta name="claude:search" content="A full-screen professional customer support chatbot that runs in the browser. A sidebar lists topics such as business hours, pricing, shipping, returns, warranty, payment and contact. Type questions, even several at once, and it replies using keyword and regex rules. Navy and blue theme with light and dark modes, typing indicator and timestamps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9eef5;--panel:#ffffff;--side:#0b1f3a;--side2:#12335f;--side-text:#c4d3e6;--text:#16233b;--muted:#6a7b92;--accent:#1d6fe8;--accent2:#0b4fc2;--accent-text:#fff;--bot:#ffffff;--chat:#f3f6fb;--dots:#d9e2ee;--border:#e1e8f1;--shadow:0 1px 3px rgba(16,35,66,.10),0 1px 2px rgba(16,35,66,.06);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070d18;--panel:#0f1a2d;--side:#08111f;--side2:#0d2142;--side-text:#9db0c8;--text:#e6eef9;--muted:#8799b1;--accent:#4a8dff;--accent2:#2f6fe0;--accent-text:#06122b;--bot:#17243b;--chat:#0b1424;--dots:#14213a;--border:#21304c;--shadow:0 1px 3px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#070d18;--panel:#0f1a2d;--side:#08111f;--side2:#0d2142;--side-text:#9db0c8;--text:#e6eef9;--muted:#8799b1;--accent:#4a8dff;--accent2:#2f6fe0;--accent-text:#06122b;--bot:#17243b;--chat:#0b1424;--dots:#14213a;--border:#21304c;--shadow:0 1px 3px rgba(0,0,0,.4)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.shell{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;height:100dvh;overflow:hidden}
+aside{background:linear-gradient(180deg,var(--side2) 0%,var(--side) 60%);color:var(--side-text);padding:26px 20px;display:flex;flex-direction:column;gap:22px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;color:#fff}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;box-shadow:0 4px 12px rgba(29,111,232,.45)}
+.brand b{display:block;font-size:1.05rem}.brand span{font-size:.78rem;color:var(--side-text)}
+.agent{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;color:#fff}
+.agent small{display:block;color:var(--side-text);font-size:.78rem;margin-top:2px}
+.pic{position:relative;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#5aa2ff,#1d4fbf);display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.pic::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--side2)}
+aside h2{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px;color:var(--side-text);opacity:.75}
+.topics{display:flex;flex-direction:column;gap:7px}
+.topics button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#fff;text-align:left;padding:11px 14px;border-radius:11px;font-size:.9rem;cursor:pointer;transition:.15s}
+.topics button:hover{background:rgba(255,255,255,.15);transform:translateX(3px)}
+.info{font-size:.78rem;line-height:1.55;margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden;background:var(--chat)}
+header,.chips,.bar{flex:none}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);position:relative;z-index:2}
+header .pic{width:42px;height:42px}
+header .pic::after{border-color:var(--panel)}
+header h1{font-size:1rem;margin:0}
+header small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.sp{flex:1}
+header button{background:var(--chat);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 16px;font-size:.85rem;font-weight:500;cursor:pointer}
+header button:hover{border-color:var(--accent)}
+#log{flex:1;min-height:0;overflow-y:auto;padding:24px max(24px,calc((100% - 900px)/2));display:flex;flex-direction:column;gap:14px;background-image:radial-gradient(var(--dots) 1.2px,transparent 1.2px);background-size:22px 22px}
+.day{align-self:center;background:var(--panel);color:var(--muted);border:1px solid var(--border);font-size:.72rem;padding:4px 12px;border-radius:999px;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;align-items:flex-end;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5aa2ff,#1d4fbf);color:#fff;display:grid;place-items:center;font-size:.7rem;font-weight:700;flex:none}
+.row.user .av{background:linear-gradient(135deg,#475569,#1e293b)}
+.msg{max-width:74%;padding:11px 15px;border-radius:18px;line-height:1.55;white-space:pre-line;font-size:.95rem;box-shadow:var(--shadow)}
+.bot .msg{background:var(--bot);border:1px solid var(--border);border-bottom-left-radius:5px}
+.user .msg{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-text);border-bottom-right-radius:5px}
+.time{display:block;font-size:.67rem;opacity:.65;margin-top:5px;text-align:right}
+.typing{display:flex;gap:5px;padding:5px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.chips{display:none;gap:8px;padding:10px 16px;overflow-x:auto;background:var(--chat);border-top:1px solid var(--border)}
+.chips button{flex:none;background:var(--panel);border:1px solid var(--border);color:var(--accent);border-radius:999px;padding:8px 14px;font-size:.85rem;cursor:pointer;box-shadow:var(--shadow)}
+.bar{background:var(--panel);border-top:1px solid var(--border);padding:14px 24px 16px}
+.bar div{display:flex;gap:10px;max-width:900px;margin:0 auto;align-items:center}
+.bar input{flex:1;min-width:0;padding:14px 20px;border-radius:999px;border:1px solid var(--border);background:var(--chat);color:var(--text);font-size:1rem}
+.bar input:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--panel)}
+.bar button{width:48px;height:48px;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(29,111,232,.4)}
+.bar button svg{width:20px;height:20px;fill:#fff}
+.bar input:disabled,.bar button:disabled{opacity:.5}
+@media (max-width:820px){
+ .shell{grid-template-columns:1fr}
+ aside{display:none}
+ .chips{display:flex}
+ header,.bar{padding-left:14px;padding-right:14px}
+ #log{padding:16px 14px}
+ .msg{max-width:84%}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="logo">SA</div><div><b>Support Assistant</b><span>Customer help centre</span></div></div>
+    <div class="agent"><div class="pic">AL</div><div><b>Alex</b><small>Virtual support agent</small></div></div>
+    <div><h2>Quick topics</h2><div class="topics" id="topics"></div></div>
+    <div class="info">Rule-based assistant using keyword and regex matching. Ask several things at once, or type “help”. Type “bye” to end the chat.</div>
+  </aside>
+  <main>
+    <header>
+      <div class="pic">AL</div>
+      <div><h1>Alex · Support Assistant</h1><small>Online · replies instantly</small></div>
+      <div class="sp"></div>
+      <button id="reset" type="button">New chat</button>
+    </header>
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="bar"><div>
+      <input id="in" type="text" placeholder="Type your question…" autocomplete="off">
+      <button id="send" type="button" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 20.5v-6.8l11-1.7-11-1.7V3.5L22 12z"/></svg></button>
+    </div></div>
+  </main>
+</div>
+<script>
+var EXIT_WORDS = ["bye","exit","quit","goodbye","q"];
+var THRESHOLD = 1;
+var INTENTS = {
+  greeting:{p:[/\b(hi|hello|hey|howdy|good (morning|afternoon|evening))\b/],r:"Hello! I can help with business hours, pricing, shipping, returns and more. What would you like to know?"},
+  hours:{p:[/\b(hours?|open|opening|close|closing|closed|schedule)\b/,/\bwhen are you\b/,/\b(weekend|saturday|sunday)\b/],r:"We’re open Monday–Friday 9:00–18:00 and Saturday 10:00–14:00. Closed on Sundays and public holidays."},
+  pricing:{p:[/\b(price|prices|pricing|cost|costs|how much|fee|plan|plans)\b/],r:"Basic is $9/month, Pro is $29/month, and Enterprise is custom. Annual billing saves 20%."},
+  shipping:{p:[/\b(ship|shipping|delivery|deliver|track|tracking|arrive)\b/],r:"Standard shipping takes 3–5 business days; express takes 1–2. You’ll get a tracking link by email once your order ships."},
+  returns:{p:[/\b(return|returns|refund|refunds|exchange|money back)\b/],r:"You can return any item within 30 days for a full refund if it’s unused and in its original packaging."},
+  warranty:{p:[/\b(warranty|guarantee|defect|broken)\b/],r:"All products include a 1-year limited warranty covering manufacturing defects."},
+  payment:{p:[/\b(payment|pay|credit card|paypal|invoice)\b/],r:"We accept Visa, Mastercard, PayPal and bank transfer. Invoices are available for Enterprise plans."},
+  support:{p:[/\b(support|help desk|contact|human|agent|email|phone|call)\b/],r:"Reach our team at support@example.com or +1 (555) 010-0199 during business hours."},
+  thanks:{p:[/\b(thanks|thank you|thx|cheers)\b/],r:"You’re welcome! Anything else I can help with?"}
+};
+var FALLBACKS = [
+  "Sorry, I didn’t quite get that. You can ask about hours, pricing, shipping, returns, warranty or support.",
+  "I’m still not sure what you mean. Try rephrasing, or type “help” to see what I can do."
+];
+var TOPICS = ["Business hours","Pricing plans","Shipping and delivery","Returns and refunds","Warranty","Payment methods","Contact support"];
+
+var state, lastIntent, misses;
+var log = document.getElementById("log");
+var input = document.getElementById("in");
+var sendBtn = document.getElementById("send");
+
+function normalize(t){return t.toLowerCase().trim().replace(/[^\w\s'?-]/g," ").replace(/\s+/g," ").trim();}
+function score(text){
+  var out = {};
+  Object.keys(INTENTS).forEach(function(k){
+    var s = 0;
+    INTENTS[k].p.forEach(function(re){ if(re.test(text)) s++; });
+    if(s) out[k] = s;
+  });
+  return out;
+}
+function respond(raw){
+  var text = normalize(raw);
+  if(!text) return "Go ahead, I’m listening.";
+  if(EXIT_WORDS.indexOf(text) > -1 || /^(bye|goodbye)\b/.test(text)){
+    state = "exit";
+    return "Goodbye! Have a great day. Click “New chat” to start again.";
+  }
+  if(text === "help" || text === "?" || text === "menu"){
+    return "I can answer questions about: hours, pricing, shipping, returns, warranty, payment and support. You can ask several things at once.";
+  }
+  state = "intent_identification";
+  var sc = score(text);
+  if(!Object.keys(sc).length && lastIntent && /\b(that|it|more|again|what about)\b/.test(text)){
+    sc[lastIntent] = THRESHOLD;
+  }
+  var matched = Object.keys(sc).filter(function(k){ return sc[k] >= THRESHOLD; })
+    .sort(function(a,b){ return sc[b] - sc[a]; });
+  if(!matched.length){
+    var f = FALLBACKS[Math.min(misses, FALLBACKS.length - 1)];
+    misses++;
+    return f;
+  }
+  misses = 0;
+  state = "resolution";
+  var real = matched.filter(function(k){ return k !== "greeting" && k !== "thanks"; });
+  if(real.length) matched = real;
+  lastIntent = matched[0];
+  return matched.map(function(k){ return INTENTS[k].r; }).join("\n");
+}
+function stamp(){
+  return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+function scrollDown(){
+  requestAnimationFrame(function(){
+    log.scrollTo({top: log.scrollHeight, behavior: "smooth"});
+  });
+}
+function add(who, text){
+  var row = document.createElement("div");
+  row.className = "row " + who;
+  var av = document.createElement("div");
+  av.className = "av"; av.textContent = who === "bot" ? "AL" : "You";
+  var m = document.createElement("div");
+  m.className = "msg";
+  if(text === null){
+    m.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+  } else {
+    m.textContent = text;
+    var t = document.createElement("span");
+    t.className = "time"; t.textContent = stamp() + (who === "user" ? "  \u2713\u2713" : "");
+    m.appendChild(t);
+  }
+  row.appendChild(av); row.appendChild(m);
+  log.appendChild(row);
+  scrollDown();
+  return row;
+}
+function setDisabled(v){ input.disabled = v; sendBtn.disabled = v; }
+function submit(text){
+  text = (text || input.value).trim();
+  if(!text || state === "exit") return;
+  add("user", text);
+  input.value = "";
+  var reply = respond(text);
+  var typing = add("bot", null);
+  setTimeout(function(){
+    typing.remove();
+    add("bot", reply);
+    if(state === "exit") setDisabled(true);
+  }, 600);
+}
+function start(){
+  state = "greeting"; lastIntent = null; misses = 0;
+  log.innerHTML = ""; setDisabled(false);
+  var dd = document.createElement("div"); dd.className = "day"; dd.textContent = "Today"; log.appendChild(dd);
+  add("bot", "Hi! I’m your support assistant. Ask me anything, or pick a topic. Type “bye” to leave.");
+  input.focus();
+}
+function buildTopics(){
+  ["topics","chips"].forEach(function(id){
+    var box = document.getElementById(id);
+    TOPICS.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = c;
+      b.onclick = function(){ submit(c); };
+      box.appendChild(b);
+    });
+  });
+}
+sendBtn.onclick = function(){ submit(); };
+input.addEventListener("keydown", function(e){ if(e.key === "Enter") submit(); });
+document.getElementById("reset").onclick = start;
+buildTopics();
+start();
+</script>
+</body>
+</html>
